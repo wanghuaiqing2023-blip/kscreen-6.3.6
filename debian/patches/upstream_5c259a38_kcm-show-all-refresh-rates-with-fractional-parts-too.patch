@@ -1,0 +1,35 @@
+From 5c259a387fe750aac90dece67dc6582c0c2b1eaf Mon Sep 17 00:00:00 2001
+From: Xaver Hugl <xaver.hugl@gmail.com>
+Date: Wed, 16 Apr 2025 23:27:16 +0200
+Subject: [PATCH] kcm: show all refresh rates, with fractional parts too
+
+BUG: 502764
+---
+ kcm/output_model.cpp | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/kcm/output_model.cpp b/kcm/output_model.cpp
+index 1dee6ff9..ed79de34 100644
+--- a/kcm/output_model.cpp
++++ b/kcm/output_model.cpp
+@@ -93,7 +93,7 @@ QVariant OutputModel::data(const QModelIndex &index, int role) const
+         QVariantList ret;
+         const auto rates = refreshRates(output);
+         for (const auto rate : rates) {
+-            ret << i18n("%1 Hz", int(rate + 0.5));
++            ret << i18n("%1 Hz", QString::number(rate, 'f', 2));
+         }
+         return ret;
+     }
+@@ -493,7 +493,7 @@ bool OutputModel::setEnabled(int outputIndex, bool enable)
+ 
+ inline bool refreshRateCompare(float rate1, float rate2)
+ {
+-    return qAbs(rate1 - rate2) < 0.5;
++    return qAbs(rate1 - rate2) < 0.01;
+ }
+ 
+ bool OutputModel::setResolution(int outputIndex, int resIndex)
+-- 
+GitLab
+

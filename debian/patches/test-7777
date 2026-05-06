@@ -1,0 +1,36 @@
+Description: <short summary of the patch>
+ TODO: Put a short summary on the line above and replace this paragraph
+ with a longer explanation of this change. Complete the meta-information
+ with other relevant fields (see below for details). To make it easier, the
+ information below has been extracted from the changelog. Adjust it or drop
+ it.
+ .
+ kscreen (4:6.3.6-1.lnd.1) unstable; urgency=medium
+ .
+   * Add external currentMode in extendRight and add internal currentMode in extendLeft
+Author: Loongson <service@loongnix.cn>
+
+---
+The information above should follow the Patch Tagging Guidelines, please
+checkout https://dep.debian.net/deps/dep3/ to learn about the format. Here
+are templates for supplementary fields that you might want to add:
+
+Origin: (upstream|backport|vendor|other), (<patch-url>|commit:<commit-id>)
+Bug: <upstream-bugtracker-url>
+Bug-Debian: https://bugs.debian.org/<bugnumber>
+Bug-Ubuntu: https://launchpad.net/bugs/<bugnumber>
+Forwarded: (no|not-needed|<patch-forwarded-url>)
+Applied-Upstream: <version>, (<commit-url>|commit:<commid-id>)
+Reviewed-By: <name and email of someone who approved/reviewed the patch>
+Last-Update: 2026-05-06
+
+--- kscreen-6.3.6.orig/common/utils.cpp
++++ kscreen-6.3.6/common/utils.cpp
+@@ -17,6 +17,7 @@ QString Utils::outputName(const KScreen:
+ 
+ QString Utils::outputName(const KScreen::Output *output, bool shouldShowSerialNumber, bool shouldShowConnector)
+ {
++    qDebug().noquote() << "[wanghq 333] outputName:" << "connector =" << output->name() << "type=" << output->type() << "vendor =" << output->vendor() << "model =" << output->model() << "hasEdit =" << (output->edid() != nullptr);
+     if (output->type() == KScreen::Output::Panel) {
+         return i18nd("kscreen_common", "Built-in Screen");
+     }

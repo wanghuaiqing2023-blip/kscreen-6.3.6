@@ -1,0 +1,84 @@
+--- kscreen-6.3.6.orig/common/osdaction.cpp
++++ kscreen-6.3.6/common/osdaction.cpp
+@@ -109,8 +109,11 @@ KScreen::SetConfigOperation *OsdAction::
+         external->setEnabled(true);
+         internal->setPos(QPoint());
+         const double internalScale = internal->scale();
+-        ModePtr currentMode = internal->currentMode();
+-        if (!currentMode) { // When the internal display is not enabled
++
++        ModePtr internalMode = internal->currentMode();
++        ModePtr externalMode = external->currentMode();
++
++        if (!internalMode) { // When the internal display is not enabled
+             const auto internalModesMap = internal->modes();
+             Q_ASSERT(!internalModesMap.empty());
+             auto bestModeIt = std::max_element(internalModesMap.cbegin(), internalModesMap.cend(), [](const auto &left, const auto &right) {
+@@ -119,10 +122,23 @@ KScreen::SetConfigOperation *OsdAction::
+                 return (leftSize.width() < rightSize.width() && leftSize.height() < rightSize.height())
+                     || (leftSize == rightSize && left->refreshRate() < right->refreshRate());
+             });
+-            currentMode = bestModeIt.value();
+-            internal->setCurrentModeId(currentMode->id());
++            internalMode = bestModeIt.value();
++            internal->setCurrentModeId(internalMode->id());
+         }
+-        external->setPos(QPoint(std::ceil(currentMode->size().width() / internalScale), 0));
++
++        if (!externalMode) { // When the external display is not enabled
++            const auto externalModesMap = external->modes();
++            Q_ASSERT(!externalModesMap.empty());
++            auto bestModeIt = std::max_element(externalModesMap.cbegin(), externalModesMap.cend(), [](const auto &left, const auto &right) {
++                const QSize leftSize = left->size();
++                const QSize rightSize = right->size();
++                return (leftSize.width() < rightSize.width() && leftSize.height() < rightSize.height())
++                    || (leftSize == rightSize && left->refreshRate() < right->refreshRate());
++            });
++            externalMode = bestModeIt.value();
++            external->setCurrentModeId(externalMode->id());
++        }
++        external->setPos(QPoint(std::ceil(internalMode->size().width() / internalScale), 0));
+         break;
+     }
+     case KScreen::OsdAction::Action::ExtendLeft: {
+@@ -130,8 +146,11 @@ KScreen::SetConfigOperation *OsdAction::
+         external->setEnabled(true);
+         external->setPos(QPoint());
+         const double externalScale = external->scale();
+-        ModePtr currentMode = external->currentMode();
+-        if (!currentMode) { // When the external display is not enabled
++
++        ModePtr externalMode = external->currentMode();
++        ModePtr internalMode = internal->currentMode();
++
++        if (!externalMode) { // When the external display is not enabled
+             const auto externalModesMap = external->modes();
+             Q_ASSERT(!externalModesMap.empty());
+             auto bestModeIt = std::max_element(externalModesMap.cbegin(), externalModesMap.cend(), [](const auto &left, const auto &right) {
+@@ -140,10 +159,23 @@ KScreen::SetConfigOperation *OsdAction::
+                 return (leftSize.width() < rightSize.width() && leftSize.height() < rightSize.height())
+                     || (leftSize == rightSize && left->refreshRate() < right->refreshRate());
+             });
+-            currentMode = bestModeIt.value();
+-            external->setCurrentModeId(currentMode->id());
++            externalMode = bestModeIt.value();
++            external->setCurrentModeId(externalMode->id());
++        }
++
++        if (!internalMode) { // When the internal display is not enabled
++            const auto internalModesMap = internal->modes();
++            Q_ASSERT(!internalModesMap.empty());
++            auto bestModeIt = std::max_element(internalModesMap.cbegin(), internalModesMap.cend(), [](const auto &left, const auto &right) {
++                const QSize leftSize = left->size();
++                const QSize rightSize = right->size();
++                return (leftSize.width() < rightSize.width() && leftSize.height() < rightSize.height())
++                    || (leftSize == rightSize && left->refreshRate() < right->refreshRate());
++            });
++            internalMode = bestModeIt.value();
++            internal->setCurrentModeId(internalMode->id());
+         }
+-        internal->setPos(QPoint(std::ceil(currentMode->size().width() / externalScale), 0));
++        internal->setPos(QPoint(std::ceil(externalMode->size().width() / externalScale), 0));
+         break;
+     }
+     }

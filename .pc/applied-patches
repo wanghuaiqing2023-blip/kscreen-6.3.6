@@ -1,0 +1,8 @@
+relax-interplasma-versioned-deps.patch
+upstream_5c259a38_kcm-show-all-refresh-rates-with-fractional-parts-too.patch
+upstream_12d9cc49_KCM-limit-spinbox-length.patch
+0001-add-currentMode-in-extendRight-and-extendLeft.patch
+test111
+test-4444
+test-6666
+test-7777

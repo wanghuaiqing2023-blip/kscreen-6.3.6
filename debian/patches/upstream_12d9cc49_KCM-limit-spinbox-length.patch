@@ -1,0 +1,92 @@
+From 12d9cc4974ad903f7bc2c26a1514ea9b9a86b358 Mon Sep 17 00:00:00 2001
+From: Nate Graham <nate@kde.org>
+Date: Mon, 23 Jun 2025 10:14:15 -0600
+Subject: [PATCH] KCM: limit spinbox length
+
+Otherwise they keep expanding as you keep typing, which is fairly silly.
+
+BUG: 505766
+FIXED-IN: 6.4.1
+
+
+(cherry picked from commit 0a37f15fb2817480d2dbe11ea420e39a3f94ecd2)
+
+Co-authored-by: Nate Graham <nate@kde.org>
+---
+ kcm/ui/OutputPanel.qml | 15 ++++++++++++++-
+ kcm/ui/Panel.qml       |  5 ++++-
+ 2 files changed, 18 insertions(+), 2 deletions(-)
+
+--- a/kcm/ui/OutputPanel.qml
++++ b/kcm/ui/OutputPanel.qml
+@@ -18,7 +18,7 @@ Kirigami.FormLayout {
+ 
+     property KSortFilterProxyModel enabledOutputs
+     property var element: model
+-
++    readonly property int spinboxWidth: Kirigami.Units.gridUnit * 4
+     readonly property bool hdrAvailable: (element.capabilities & KScreen.Output.Capability.HighDynamicRange) && (element.capabilities & KScreen.Output.Capability.WideColorGamut)
+ 
+     signal reorder()
+@@ -108,6 +108,9 @@ Kirigami.FormLayout {
+             readonly property real factor: 120.0
+             readonly property real realValue: value / factor
+ 
++            Layout.minimumWidth: root.spinboxWidth
++            Layout.maximumWidth: root.spinboxWidth
++
+             from: 0.5 * factor
+             to: 3.0 * factor
+             stepSize: factor * 0.05 // 5% steps
+@@ -177,6 +180,10 @@ Kirigami.FormLayout {
+ 
+         QQC2.SpinBox {
+             id: overscanSpinbox
++
++            Layout.minimumWidth: root.spinboxWidth
++            Layout.maximumWidth: root.spinboxWidth
++
+             from: 0
+             to: 100
+             value: element.overscan
+@@ -396,6 +403,9 @@ Kirigami.FormLayout {
+             readonly property real factor: 20.0
+             readonly property real realValue: value / factor
+ 
++            Layout.minimumWidth: root.spinboxWidth
++            Layout.maximumWidth: root.spinboxWidth
++
+             from: 0
+             to: 1.0 * factor
+             stepSize: 1
+@@ -470,6 +480,9 @@ Kirigami.FormLayout {
+             onMoved: element.brightness = value / 100.0
+         }
+         QQC2.SpinBox {
++            Layout.minimumWidth: root.spinboxWidth
++            Layout.maximumWidth: root.spinboxWidth
++
+             from: 0
+             to: 100
+             stepSize: 5
+--- a/kcm/ui/Panel.qml
++++ b/kcm/ui/Panel.qml
+@@ -17,6 +17,8 @@ ColumnLayout {
+     property KSortFilterProxyModel enabledOutputs
+     property int selectedOutput
+ 
++    readonly property int spinboxWidth: Kirigami.Units.gridUnit * 4
++
+     signal reorder()
+ 
+     Kirigami.FormLayout {
+@@ -97,7 +99,8 @@ ColumnLayout {
+             }
+             QQC2.SpinBox {
+                 id: spinbox
+-                Layout.minimumWidth: Kirigami.Units.gridUnit * 6
++                Layout.minimumWidth: root.spinboxWidth
++                Layout.maximumWidth: root.spinboxWidth
+ 
+                 // Because QQC2 SpinBox doesn't natively support decimal step
+                 // sizes: https://bugreports.qt.io/browse/QTBUG-67349
